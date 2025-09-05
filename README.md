@@ -1,70 +1,197 @@
-# Getting Started with Create React App
+# 森林进化论之森林之战
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+一个基于Web的多人策略游戏，支持局域网内10名玩家同时在线游戏。
 
-## Available Scripts
+## 游戏特色
 
-In the project directory, you can run:
+- 🎮 **完整的游戏规则实现** - 严格按照《森林进化论之森林之战》规则设计
+- 📱 **移动端优化** - 专为手机浏览器设计，支持触屏操作
+- 🌐 **局域网支持** - 支持局域网内多设备同时游戏
+- ⚡ **实时通信** - 基于Socket.IO的实时游戏状态同步
+- 🎨 **现代化UI** - 美观的中文界面，森林主题设计
 
-### `npm start`
+## 游戏规则
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### 基本设定
+- **玩家人数**: 10人
+- **游戏目标**: 通过捕食、进化与策略博弈，成为最后的生存者或生命值最高者
+- **初始生命值**: 20点
+- **身份卡**: 黑桃K/Q/J、红桃K/Q/J、梅花K/Q/J、JOKER
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### 捕食规则
+- **大小关系**: K > Q > J > K (循环克制)
+- **花色关系**: 黑桃 > 红桃 > 梅花 > 黑桃 (循环克制)
+- **JOKER特殊**: 作为捕食方永远胜利，作为被捕食方永远失败
+- **捕食卡**: 每位玩家拥有1-10号捕食卡各一张
 
-### `npm test`
+### 游戏阶段
+1. **自由阶段** (5分钟) - 信息分享、生命值交易、捕食卡交易
+2. **捕食阶段** (1分钟) - 玩家依次进行捕食
+3. **进化阶段** (2分钟) - 技能卡拍卖
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## 快速开始
 
-### `npm run build`
+### 环境要求
+- Node.js 14.0 或更高版本
+- 现代浏览器（支持ES6+）
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### 安装步骤
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+1. **克隆项目**
+   ```bash
+   git clone <repository-url>
+   cd forest-game
+   ```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+2. **安装依赖**
+   ```bash
+   npm install
+   ```
 
-### `npm run eject`
+3. **启动服务器**
+   ```bash
+   npm start
+   ```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+4. **访问游戏**
+   - 在浏览器中打开 `http://localhost:3000`
+   - 或使用局域网IP: `http://[服务器IP]:3000`
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### 开发模式
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```bash
+npm run dev
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## 游戏操作
 
-## Learn More
+### 加入游戏
+1. 输入玩家姓名
+2. 选择玩家编号(1-10)
+3. 输入房间密码(默认: forest2024)
+4. 点击"加入房间"
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### 游戏界面
+- **我的信息**: 显示身份、生命值、捕食卡、技能
+- **其他玩家**: 显示所有玩家的基本信息
+- **交易面板**: 自由阶段进行生命值和捕食卡交易
+- **捕食面板**: 捕食阶段选择目标和捕食卡
+- **拍卖面板**: 进化阶段竞拍技能卡
+- **游戏日志**: 显示所有游戏事件
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### 交易系统
+- **生命值交易**: 最多累计获得10点来自其他玩家的生命值
+- **捕食卡交易**: 可以交易任意捕食卡
+- **交易限制**: 仅在自由阶段进行
 
-### Code Splitting
+### 捕食系统
+- 选择目标玩家和使用的捕食卡
+- 系统自动计算胜负和生命值变化
+- 失败方进入自然保护区(前两轮)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+### 拍卖系统
+- 每轮提供不同的技能卡
+- 出价必须高于当前最高价
+- 10秒倒计时结束后，最高出价者获得技能
 
-### Analyzing the Bundle Size
+## 技能卡说明
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+### 第一轮技能
+- **鹰眼**: 秘密查看任意玩家身份
+- **嗜血**: 捕食获胜额外+2生命值
+- **基因突变**: 竞拍技能时支付生命值减少3点
 
-### Making a Progressive Web App
+### 第二轮技能
+- **两栖**: 同字母不同花色时无视花色克制
+- **寄生**: 宿主获得生命值时同步获得等量
+- **闪避**: 被捕食时可转移目标
+- **物种消亡**: 指定花色所有玩家失去5点生命值
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+### 第三轮技能
+- **三头犬**: 可同时指定最多3名玩家捕食
+- **替罪羊**: 可替代其他玩家成为被捕食方
+- **狼王号召**: 选择两名小狼强制跟随捕食
 
-### Advanced Configuration
+## 技术架构
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+### 后端
+- **Express.js**: Web服务器框架
+- **Socket.IO**: 实时双向通信
+- **Node.js**: 服务器运行环境
 
-### Deployment
+### 前端
+- **原生JavaScript**: 无框架依赖，轻量级
+- **CSS3**: 现代化样式和动画
+- **响应式设计**: 适配各种屏幕尺寸
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+### 通信协议
+- **WebSocket**: 实时游戏状态同步
+- **JSON**: 数据交换格式
+- **事件驱动**: 基于事件的游戏逻辑
 
-### `npm run build` fails to minify
+## 部署说明
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+### 局域网部署
+1. 确保所有设备在同一局域网内
+2. 在服务器上运行 `npm start`
+3. 其他设备访问 `http://[服务器IP]:3000`
+
+### 生产环境
+1. 使用PM2管理进程
+2. 配置Nginx反向代理
+3. 启用HTTPS(可选)
+
+## 开发说明
+
+### 项目结构
+```
+forest-game/
+├── server.js          # 服务器主文件
+├── package.json       # 项目配置
+├── public/            # 静态文件目录
+│   ├── index.html     # 主页面
+│   ├── style.css      # 样式文件
+│   └── game.js        # 客户端逻辑
+└── README.md          # 项目说明
+```
+
+### 核心功能模块
+- **游戏状态管理**: 玩家信息、游戏阶段、倒计时
+- **捕食系统**: 身份克制、生命值计算、淘汰机制
+- **交易系统**: 生命值交易、捕食卡交易
+- **拍卖系统**: 技能卡竞拍、倒计时管理
+- **实时通信**: Socket.IO事件处理
+
+## 常见问题
+
+### Q: 无法连接到服务器？
+A: 检查网络连接，确保服务器IP地址正确，端口3000未被占用。
+
+### Q: 游戏卡顿或延迟？
+A: 检查网络状况，确保所有设备在同一局域网内，关闭不必要的网络应用。
+
+### Q: 手机浏览器兼容性？
+A: 建议使用Chrome、Safari、Firefox等现代浏览器，确保JavaScript已启用。
+
+### Q: 如何修改房间密码？
+A: 在server.js文件中修改 `roomPassword` 变量的值。
+
+## 更新日志
+
+### v1.0.0 (2024-01-01)
+- 初始版本发布
+- 完整的游戏规则实现
+- 移动端优化界面
+- 局域网多人游戏支持
+
+## 许可证
+
+MIT License - 详见 LICENSE 文件
+
+## 贡献
+
+欢迎提交Issue和Pull Request来改进这个项目！
+
+---
+
+**享受森林进化论的策略博弈吧！** 🌲⚔️

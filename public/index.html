@@ -1,43 +1,192 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
-    <meta
-      name="description"
-      content="Web site created using create-react-app"
-    />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-    <!--
-      manifest.json provides metadata used when your web app is installed on a
-      user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
-    -->
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <!--
-      Notice the use of %PUBLIC_URL% in the tags above.
-      It will be replaced with the URL of the `public` folder during the build.
-      Only files inside the `public` folder can be referenced from the HTML.
+<html lang="zh-CN">
 
-      Unlike "/favicon.ico" or "favicon.ico", "%PUBLIC_URL%/favicon.ico" will
-      work correctly both with client-side routing and a non-root public URL.
-      Learn how to configure a non-root public URL by running `npm run build`.
-    -->
-    <title>React App</title>
-  </head>
-  <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
-    <!--
-      This HTML file is a template.
-      If you open it directly in the browser, you will see an empty page.
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>森林进化论之森林之战</title>
+    <link rel="stylesheet" href="style.css">
+</head>
 
-      You can add webfonts, meta tags, or analytics to this file.
-      The build step will place the bundled scripts into the <body> tag.
+<body>
+    <div id="app">
+        <!-- 登录界面 -->
+        <div id="loginScreen" class="screen active">
+            <div class="login-container">
+                <h1>森林进化论之森林之战</h1>
+                <div class="form-group">
+                    <label for="playerName">玩家姓名：</label>
+                    <input type="text" id="playerName" placeholder="请输入您的姓名" maxlength="10">
+                </div>
+                <div class="form-group">
+                    <label for="playerNumber">玩家编号：</label>
+                    <select id="playerNumber">
+                        <option value="">请选择编号</option>
+                        <option value="1">1号</option>
+                        <option value="2">2号</option>
+                        <option value="3">3号</option>
+                        <option value="4">4号</option>
+                        <option value="5">5号</option>
+                        <option value="6">6号</option>
+                        <option value="7">7号</option>
+                        <option value="8">8号</option>
+                        <option value="9">9号</option>
+                        <option value="10">10号</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="roomPassword">房间密码：</label>
+                    <input type="password" id="roomPassword" placeholder="请输入房间密码" value="forest2024">
+                </div>
+                <button id="joinRoomBtn" class="btn btn-primary">加入房间</button>
+                <button id="reconnectBtn" class="btn btn-secondary" style="display: none;">重新连接</button>
+                <div id="loginError" class="error-message"></div>
+            </div>
+        </div>
 
-      To begin the development, run `npm start` or `yarn start`.
-      To create a production bundle, use `npm run build` or `yarn build`.
-    -->
-  </body>
+        <!-- 等待界面 -->
+        <div id="waitingScreen" class="screen">
+            <div class="waiting-container">
+                <h2>等待其他玩家加入...</h2>
+                <div class="player-count">
+                    当前玩家：<span id="playerCount">0</span>/10
+                </div>
+                <div class="players-list" id="playersList"></div>
+                <button id="startGameBtn" class="btn btn-primary" style="display: none;">开始游戏</button>
+            </div>
+        </div>
+
+        <!-- 游戏界面 -->
+        <div id="gameScreen" class="screen">
+            <!-- 游戏状态栏 -->
+            <div class="game-header">
+                <div class="phase-info">
+                    <span id="currentPhase">自由阶段</span>
+                    <span id="currentRound">第1轮</span>
+                </div>
+                <div class="timer">
+                    <span id="phaseTimer">05:00</span>
+                </div>
+            </div>
+
+            <!-- 玩家信息 -->
+            <div class="player-info">
+                <h3>我的信息</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>身份：</label>
+                        <span id="myIdentity">未知</span>
+                    </div>
+                    <div class="info-item">
+                        <label>生命值：</label>
+                        <span id="myLife">20</span>
+                    </div>
+                    <div class="info-item">
+                        <label>捕食卡：</label>
+                        <span id="myCards">1,2,3,4,5,6,7,8,9,10</span>
+                    </div>
+                    <div class="info-item">
+                        <label>技能：</label>
+                        <span id="mySkills">无</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 其他玩家列表 -->
+            <div class="players-section">
+                <h3>其他玩家</h3>
+                <div id="otherPlayers" class="players-grid"></div>
+            </div>
+
+            <!-- 交易面板 -->
+            <div id="tradingPanel" class="panel">
+                <h3>交易</h3>
+                <div class="trading-tabs">
+                    <button class="tab-btn active" data-tab="life">生命值交易</button>
+                    <button class="tab-btn" data-tab="cards">捕食卡交易</button>
+                </div>
+
+                <div id="lifeTrading" class="tab-content active">
+                    <div class="form-group">
+                        <label>选择玩家：</label>
+                        <select id="lifeTargetPlayer"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>交易数量：</label>
+                        <input type="number" id="lifeAmount" min="1" max="20" value="1">
+                    </div>
+                    <button id="tradeLifeBtn" class="btn btn-secondary">交易生命值</button>
+                </div>
+
+                <div id="cardsTrading" class="tab-content">
+                    <div class="form-group">
+                        <label>选择玩家：</label>
+                        <select id="cardTargetPlayer"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>选择捕食卡：</label>
+                        <select id="cardNumber"></select>
+                    </div>
+                    <button id="tradeCardBtn" class="btn btn-secondary">交易捕食卡</button>
+                </div>
+            </div>
+
+            <!-- 捕食面板 -->
+            <div id="huntingPanel" class="panel">
+                <h3>捕食</h3>
+                <div class="form-group">
+                    <label>选择目标：</label>
+                    <select id="huntTargetPlayer"></select>
+                </div>
+                <div class="form-group">
+                    <label>使用捕食卡：</label>
+                    <select id="huntingCard"></select>
+                </div>
+                <button id="huntBtn" class="btn btn-danger">发起捕食</button>
+            </div>
+
+            <!-- 拍卖面板 -->
+            <div id="auctionPanel" class="panel">
+                <h3>技能拍卖</h3>
+                <div id="auctionInfo" class="auction-info">
+                    <div class="skill-name" id="auctionSkillName">暂无拍卖</div>
+                    <div class="skill-desc" id="auctionSkillDesc"></div>
+                    <div class="current-bid">
+                        当前最高价：<span id="currentBid">0</span> 生命值
+                    </div>
+                    <div class="current-bidder">
+                        当前得主：<span id="currentBidder">无</span>
+                    </div>
+                    <div class="auction-timer">
+                        剩余时间：<span id="auctionTimer">0</span>秒
+                    </div>
+                </div>
+                <div class="bid-controls">
+                    <input type="number" id="bidAmount" min="1" max="20" value="1">
+                    <button id="bidBtn" class="btn btn-warning">出价</button>
+                </div>
+            </div>
+
+            <!-- 游戏日志 -->
+            <div id="gameLog" class="log-panel">
+                <h3>游戏日志</h3>
+                <div id="logContent" class="log-content"></div>
+            </div>
+        </div>
+
+        <!-- 游戏结束界面 -->
+        <div id="endScreen" class="screen">
+            <div class="end-container">
+                <h2>游戏结束</h2>
+                <div id="winnerInfo"></div>
+                <div id="finalRanking"></div>
+                <button id="playAgainBtn" class="btn btn-primary">再来一局</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="game.js"></script>
+</body>
+
 </html>
